@@ -41,8 +41,10 @@ func ListUntrackedFiles() ([]string, error) {
 	return files, nil
 }
 
+// ListStagedFiles returns files staged for commit.
+// --no-renames ensures deleted files are listed explicitly and not collapsed into rename entries.
 func ListStagedFiles() ([]string, error) {
-	out, err := executor.RunCommand("git", "diff", "--name-only", "--cached")
+	out, err := executor.RunCommand("git", "diff", "--name-only", "--cached", "--no-renames")
 	if err != nil {
 		return nil, err
 	}
