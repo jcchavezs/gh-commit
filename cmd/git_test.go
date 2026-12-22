@@ -112,7 +112,7 @@ func TestListStagedFiles(t *testing.T) {
 			expectedFiles: []string{},
 			expectedError: nil,
 			complex: map[string]*CommandOutput{
-				"git diff --name-only --cached": {Output: []byte(""), Err: nil},
+				"git diff --name-only --cached --no-renames": {Output: []byte(""), Err: nil},
 			},
 		},
 		{
@@ -120,7 +120,7 @@ func TestListStagedFiles(t *testing.T) {
 			expectedFiles: []string{"file1.txt"},
 			expectedError: nil,
 			complex: map[string]*CommandOutput{
-				"git diff --name-only --cached": {Output: []byte("file1.txt\n"), Err: nil},
+				"git diff --name-only --cached --no-renames": {Output: []byte("file1.txt\n"), Err: nil},
 			},
 		},
 		{
@@ -128,7 +128,7 @@ func TestListStagedFiles(t *testing.T) {
 			expectedFiles: []string{"file1.txt", "file2.txt"},
 			expectedError: nil,
 			complex: map[string]*CommandOutput{
-				"git diff --name-only --cached": {Output: []byte("file1.txt\nfile2.txt\n"), Err: nil},
+				"git diff --name-only --cached --no-renames": {Output: []byte("file1.txt\nfile2.txt\n"), Err: nil},
 			},
 		},
 		{
@@ -136,7 +136,18 @@ func TestListStagedFiles(t *testing.T) {
 			expectedFiles: nil,
 			expectedError: errors.New("command error"),
 			complex: map[string]*CommandOutput{
-				"git diff --name-only --cached": {Output: nil, Err: errors.New("command error")},
+				"git diff --name-only --cached --no-renames": {Output: nil, Err: errors.New("command error")},
+			},
+		},
+		{
+			// Verifies that --no-renames prevents git rename detection from collapsing
+			// a deletion + similar addition into a single entry. Without --no-renames,
+			// cpu_wasm.go would be silently dropped from the output.
+			name:          "Deleted file appears explicitly when similar file added",
+			expectedFiles: []string{"cpu_wasm.go", "cpu_wasmx.go"},
+			expectedError: nil,
+			complex: map[string]*CommandOutput{
+				"git diff --name-only --cached --no-renames": {Output: []byte("cpu_wasm.go\ncpu_wasmx.go\n"), Err: nil},
 			},
 		},
 	}
